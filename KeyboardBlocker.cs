@@ -1,14 +1,14 @@
 using System.Runtime.InteropServices;
 using System.Text;
 
-namespace TecladoToggle;
+namespace KeyboardToggleWin;
 
 /// <summary>
-/// Bloquea las pulsaciones de un teclado concreto usando el driver de filtro Interception
-/// (https://github.com/oblitum/Interception). Solo se interceptan los teclados que
-/// coinciden con el hardware ID elegido: el resto nunca pasa por aquí, así que aunque
-/// esta app fallara, los teclados externos siguen funcionando.
-/// Si el proceso se cierra, Windows cierra el contexto y el driver deja de filtrar.
+/// Blocks keystrokes from one specific keyboard using the Interception filter driver
+/// (https://github.com/oblitum/Interception). Only keyboards matching the chosen hardware
+/// ID are intercepted; the rest never go through here, so even if this app failed,
+/// external keyboards keep working.
+/// If the process exits, Windows closes the context and the driver stops filtering.
 /// </summary>
 public sealed class KeyboardBlocker : IDisposable
 {
@@ -25,7 +25,7 @@ public sealed class KeyboardBlocker : IDisposable
     private string? _initError;
     private bool _driverMissing;
 
-    /// <summary>Se dispara (en el hilo del filtro) con el hardware ID del teclado pulsado.</summary>
+    /// <summary>Raised (on the filter thread) with the hardware ID of the keyboard that was pressed.</summary>
     public event Action<string>? Detected;
 
     public bool IsBlocked => _block;
@@ -35,7 +35,7 @@ public sealed class KeyboardBlocker : IDisposable
         _thread = new Thread(Loop) { IsBackground = true, Name = "Interception" };
     }
 
-    /// <summary>Arranca el filtro. Devuelve null y un mensaje si el driver o la DLL no están.</summary>
+    /// <summary>Starts the filter. Returns null and a message if the driver or the DLL is missing.</summary>
     public static KeyboardBlocker? TryStart(string? targetHwid, out string? error, out bool driverMissing)
     {
         var b = new KeyboardBlocker { _targetHwid = targetHwid };
@@ -50,7 +50,7 @@ public sealed class KeyboardBlocker : IDisposable
 
     public void SetTarget(string hwid) { _targetHwid = hwid; WaitApplied(); }
 
-    /// <summary>Activa o quita el bloqueo. Devuelve cuántos dispositivos coinciden con el objetivo.</summary>
+    /// <summary>Turns blocking on or off. Returns how many devices match the target.</summary>
     public int SetBlocked(bool block) { _block = block; WaitApplied(); return _targetCount; }
 
     public void StartDetect() => _detect = true;
@@ -67,17 +67,17 @@ public sealed class KeyboardBlocker : IDisposable
             if (ctx == IntPtr.Zero)
             {
                 _driverMissing = true;
-                _initError = "El driver Interception no está instalado (o falta reiniciar tras instalarlo).";
+                _initError = "The Interception driver is not installed (or Windows needs a restart after installing it).";
             }
         }
         catch (DllNotFoundException)
         {
-            _initError = "No se encuentra interception.dll junto a TecladoToggle.exe.";
+            _initError = "interception.dll was not found next to KeyboardToggleWin.exe.";
             ctx = IntPtr.Zero;
         }
         catch (BadImageFormatException)
         {
-            _initError = "interception.dll no es de 64 bits. Usa la de la carpeta library\\x64.";
+            _initError = "interception.dll is not 64-bit. Use the one from the library\\x64 folder.";
             ctx = IntPtr.Zero;
         }
         _initDone.Set();
@@ -105,9 +105,9 @@ public sealed class KeyboardBlocker : IDisposable
 
                     Native.Predicate pred = mode switch
                     {
-                        Mode.Detect => dev => dev is >= 1 and <= 10 ? 1 : 0,          // todos los teclados
-                        Mode.Block => dev => targets.Contains(dev) ? 1 : 0,          // solo el interno
-                        _ => _ => 0,                                                 // nada
+                        Mode.Detect => dev => dev is >= 1 and <= 10 ? 1 : 0,          // all keyboards
+                        Mode.Block => dev => targets.Contains(dev) ? 1 : 0,          // only the internal one
+                        _ => _ => 0,                                                 // nothing
                     };
                     Native.interception_set_filter(ctx, pred, mode == Mode.None ? (ushort)0 : (ushort)0xFFFF);
                     GC.KeepAlive(pred);
@@ -129,7 +129,7 @@ public sealed class KeyboardBlocker : IDisposable
                 }
                 else if (applied == Mode.Block && targets.Contains(device))
                 {
-                    // Pulsación del teclado interno: se descarta.
+                    // Keystroke from the internal keyboard: drop it.
                 }
                 else
                 {
@@ -149,7 +149,7 @@ public sealed class KeyboardBlocker : IDisposable
         var buf = new byte[1024];
         var len = Native.interception_get_hardware_id(ctx, device, buf, (uint)buf.Length);
         if (len == 0) return null;
-        // Lista multi-string UTF-16; nos quedamos con el primer ID.
+        // UTF-16 multi-string list; keep the first ID.
         var all = Encoding.Unicode.GetString(buf, 0, (int)Math.Min(len, (uint)buf.Length));
         return all.Split('\0', StringSplitOptions.RemoveEmptyEntries).FirstOrDefault();
     }

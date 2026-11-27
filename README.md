@@ -1,44 +1,64 @@
-# TecladoToggle
+# KeyboardToggleWin
 
-App de bandeja del sistema para Windows 10/11 que bloquea y desbloquea **al instante** el teclado interno del portátil, sin reiniciar, mientras los teclados externos siguen funcionando.
+A Windows 10/11 system tray app that **instantly** disables and re-enables your laptop's built-in keyboard — no reboot needed — while external keyboards keep working.
 
-Usa el driver de filtro [Interception](https://github.com/oblitum/Interception).
+Handy when you put an external keyboard on top of your laptop, or want to stop accidental key presses.
 
-## Instalación (una sola vez)
+It uses the [Interception](https://github.com/oblitum/Interception) filter driver (included).
 
-1. Instala el **.NET 10 Desktop Runtime** (x64) si no lo tienes.
-2. Copia la carpeta `publish` entera al portátil y ejecuta `TecladoToggle.exe`.
-3. La primera vez te ofrecerá **instalar el driver Interception** (viene incluido). Acepta y **reinicia**.
+## Download
 
-## Uso
+Grab the latest version from [Releases](../../releases):
 
-1. Ejecuta `TecladoToggle.exe` (pide permisos de administrador).
-2. La primera vez te pedirá que **pulses una tecla del teclado integrado** para identificarlo.
-   Debería salir algo que empiece por `ACPI\…`. Si sale `HID\VID_…`, has pulsado un teclado externo.
-3. Para alternar: **doble clic** en el icono de la bandeja o **Ctrl+Alt+K** (desde el teclado externo).
-   Verde = activo, rojo = bloqueado.
+- **`KeyboardToggleWin.exe`**: a single file, nothing else to install. Recommended.
+- **`KeyboardToggleWin-vX.Y.Z-win-x64.zip`**: a smaller build that requires the [.NET 10 Desktop Runtime (x64)](https://dotnet.microsoft.com/download/dotnet/10.0).
 
-Al salir de la app, o si se cierra por cualquier motivo, el teclado interno vuelve a funcionar.
+## Setup (one time only)
 
-### Opciones del menú
+1. Run `KeyboardToggleWin.exe`. It asks for administrator rights.
+2. The first time, it offers to **install the Interception driver**. Accept and **restart** Windows.
+3. Open the app again and **press any key on the built-in keyboard** so it can identify it.
+   The ID should start with `ACPI\…`. If it starts with `HID\VID_…`, you pressed an external keyboard.
 
-- **Iniciar con Windows**: crea una tarea en el Programador de tareas que abre la app al iniciar sesión, con permisos de administrador y sin aviso de UAC.
-- **Desactivar teclado al arrancar la app**: bloquea el teclado interno nada más abrirse la app. Combinado con la anterior, el teclado queda desactivado desde que inicias sesión.
+## Usage
 
-## Desinstalar el driver
+- Toggle with **Ctrl+Alt+K** (from the external keyboard) or **double-click** the tray icon.
+  Green = enabled, red = disabled.
+- When the app exits, or closes for any reason, the built-in keyboard works again.
 
-Desde el menú del icono: **Desinstalar driver Interception…**, y reiniciar.
+### Tray menu options
 
-## Licencia
+- **Start with Windows**: creates a Task Scheduler task that launches the app at logon with administrator rights and no UAC prompt.
+- **Disable keyboard when the app starts**: blocks the built-in keyboard as soon as the app opens. Combined with the option above, the keyboard is disabled from the moment you log in.
+- **Identify internal keyboard…**: identify the keyboard again.
+- **Uninstall Interception driver…**: removes the driver (and start-with-Windows), then restart.
 
-El código de TecladoToggle se distribuye bajo licencia [MIT](LICENSE).
+## How it works
 
-### Interception
+Interception is a kernel filter driver that sits between keyboards and Windows. The app asks it to intercept only the built-in keyboard (matched by hardware ID) and drops its keystrokes. Other keyboards are never intercepted, so they keep working even if the app crashes.
 
-Se incluye Interception v1.0.1 (`interception.dll`, `install-interception.exe`), gratuito para uso no comercial (LGPL 3.0, ver `LICENSE-LGPL-3.0.txt`). Para uso comercial hace falta licencia del autor.
+Simply disabling the device with `pnputil`/Device Manager doesn't work on most laptops: the internal PS/2 keyboard can't be stopped without a reboot.
 
-## Compilar
+## Build
+
+Requires the .NET 10 SDK (it can be built from macOS/Linux too).
+
+Framework-dependent build:
 
 ```
 dotnet publish -c Release -r win-x64 --self-contained false -p:PublishSingleFile=true -o publish
 ```
+
+Single self-contained `.exe`:
+
+```
+dotnet publish -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeAllContentForSelfExtract=true -p:EnableCompressionInSingleFile=true -o publish-single
+```
+
+## License
+
+KeyboardToggleWin is released under the [MIT](LICENSE) license.
+
+### Interception
+
+Includes Interception v1.0.1 (`interception.dll`, `install-interception.exe`), free for non-commercial use (LGPL 3.0, see `third_party/interception/LICENSE-LGPL-3.0.txt`). Commercial use requires a license from its author.

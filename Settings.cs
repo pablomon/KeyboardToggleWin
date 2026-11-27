@@ -1,18 +1,18 @@
 using System.Text.Json;
 
-namespace TecladoToggle;
+namespace KeyboardToggleWin;
 
 public class Settings
 {
-    /// <summary>Hardware ID (según Interception) del teclado interno.</summary>
+    /// <summary>Hardware ID (as reported by Interception) of the internal keyboard.</summary>
     public string? HardwareId { get; set; }
 
-    /// <summary>Bloquear el teclado interno nada más arrancar la app.</summary>
+    /// <summary>Block the internal keyboard as soon as the app starts.</summary>
     public bool BlockOnStart { get; set; }
 
     private static string PathFile => Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-        "TecladoToggle", "settings.json");
+        "KeyboardToggleWin", "settings.json");
 
     public static Settings Load()
     {
@@ -21,7 +21,7 @@ public class Settings
             if (File.Exists(PathFile))
                 return JsonSerializer.Deserialize<Settings>(File.ReadAllText(PathFile)) ?? new();
         }
-        catch { /* ajustes corruptos: empezar de cero */ }
+        catch { /* corrupt settings: start fresh */ }
         return new();
     }
 

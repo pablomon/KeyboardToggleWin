@@ -1,12 +1,12 @@
-namespace TecladoToggle;
+namespace KeyboardToggleWin;
 
 internal static class Program
 {
     [STAThread]
     private static void Main()
     {
-        // Una sola instancia
-        using var mutex = new Mutex(true, "TecladoToggle_SingleInstance", out var first);
+        // Single instance
+        using var mutex = new Mutex(true, "KeyboardToggleWin_SingleInstance", out var first);
         if (!first) return;
 
         ApplicationConfiguration.Initialize();
@@ -17,22 +17,22 @@ internal static class Program
             if (driverMissing)
             {
                 var answer = MessageBox.Show(
-                    "Para bloquear el teclado al instante hace falta el driver Interception (se instala una sola vez).\n\n" +
-                    "¿Instalarlo ahora?\n\n(Si ya lo instalaste, solo falta reiniciar Windows.)",
-                    "TecladoToggle", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
+                    "Blocking the keyboard instantly requires the Interception driver (installed only once).\n\n" +
+                    "Install it now?\n\n(If you already installed it, you just need to restart Windows.)",
+                    "KeyboardToggleWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question);
                 if (answer == DialogResult.Yes)
                 {
                     var (ok, output) = DriverInstaller.Run(install: true);
                     if (ok)
-                        DriverInstaller.AskReboot("Driver instalado. Después de reiniciar, vuelve a abrir TecladoToggle.");
+                        DriverInstaller.AskReboot("Driver installed. After restarting, open KeyboardToggleWin again.");
                     else
-                        MessageBox.Show($"No se pudo instalar el driver:\n\n{output}", "TecladoToggle",
+                        MessageBox.Show($"Could not install the driver:\n\n{output}", "KeyboardToggleWin",
                             MessageBoxButtons.OK, MessageBoxIcon.Error);
                 }
             }
             else
             {
-                MessageBox.Show(error, "TecladoToggle", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                MessageBox.Show(error, "KeyboardToggleWin", MessageBoxButtons.OK, MessageBoxIcon.Error);
             }
             return;
         }

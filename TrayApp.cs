@@ -1,15 +1,15 @@
 using System.Drawing.Drawing2D;
 using System.Runtime.InteropServices;
 
-namespace TecladoToggle;
+namespace KeyboardToggleWin;
 
 public class TrayApp : ApplicationContext
 {
     private readonly Settings _settings = Settings.Load();
     private readonly NotifyIcon _tray = new();
     private readonly ToolStripMenuItem _toggleItem = new();
-    private readonly ToolStripMenuItem _autoStartItem = new("Iniciar con Windows");
-    private readonly ToolStripMenuItem _blockOnStartItem = new("Desactivar teclado al arrancar la app");
+    private readonly ToolStripMenuItem _autoStartItem = new("Start with Windows");
+    private readonly ToolStripMenuItem _blockOnStartItem = new("Disable keyboard when the app starts");
     private readonly KeyboardBlocker _blocker;
     private readonly HotkeyWindow _hotkey;
 
@@ -22,7 +22,7 @@ public class TrayApp : ApplicationContext
         _toggleItem.Font = new Font(_toggleItem.Font, FontStyle.Bold);
         menu.Items.Add(_toggleItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Identificar teclado interno…", null, (_, _) => Identify());
+        menu.Items.Add("Identify internal keyboard…", null, (_, _) => Identify());
         _autoStartItem.Checked = AutoStart.IsEnabled();
         _autoStartItem.Click += (_, _) => ToggleAutoStart();
         menu.Items.Add(_autoStartItem);
@@ -34,23 +34,23 @@ public class TrayApp : ApplicationContext
         };
         menu.Items.Add(_blockOnStartItem);
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Desinstalar driver Interception…", null, (_, _) => UninstallDriver());
+        menu.Items.Add("Uninstall Interception driver…", null, (_, _) => UninstallDriver());
         menu.Items.Add(new ToolStripSeparator());
-        menu.Items.Add("Salir (reactiva el teclado)", null, (_, _) => Exit());
+        menu.Items.Add("Exit (re-enables the keyboard)", null, (_, _) => Exit());
 
         _tray.ContextMenuStrip = menu;
         _tray.DoubleClick += (_, _) => Toggle();
         _tray.Visible = true;
 
-        // Atajo global Ctrl+Alt+K (desde un teclado externo, ya que el interno estará bloqueado)
+        // Global hotkey Ctrl+Alt+K (from an external keyboard, since the internal one will be blocked)
         _hotkey = new HotkeyWindow(Toggle);
 
-        // Si la tarea existe, se vuelve a registrar por si el .exe ha cambiado de carpeta.
+        // If the task exists, re-register it in case the .exe was moved.
         if (_autoStartItem.Checked) AutoStart.Enable();
 
         if (_settings.HardwareId is null) Identify();
         else if (_settings.BlockOnStart && _blocker.SetBlocked(true) == 0)
-            _blocker.SetBlocked(false); // el teclado identificado no está presente
+            _blocker.SetBlocked(false); // the identified keyboard is not present
         RefreshUi();
     }
 
@@ -58,7 +58,7 @@ public class TrayApp : ApplicationContext
     {
         var (ok, output) = _autoStartItem.Checked ? AutoStart.Disable() : AutoStart.Enable();
         if (!ok)
-            MessageBox.Show($"No se pudo cambiar el autoarranque:\n\n{output}", "TecladoToggle",
+            MessageBox.Show($"Could not change the start-with-Windows setting:\n\n{output}", "KeyboardToggleWin",
                 MessageBoxButtons.OK, MessageBoxIcon.Error);
         _autoStartItem.Checked = AutoStart.IsEnabled();
     }
@@ -77,13 +77,13 @@ public class TrayApp : ApplicationContext
         {
             _blocker.SetBlocked(false);
             MessageBox.Show(
-                "No encuentro el teclado identificado. Vuelve a identificarlo desde el menú.",
-                "TecladoToggle", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                "The identified keyboard was not found. Please identify it again from the menu.",
+                "KeyboardToggleWin", MessageBoxButtons.OK, MessageBoxIcon.Warning);
         }
         else
         {
-            _tray.ShowBalloonTip(1500, "TecladoToggle",
-                block ? "Teclado interno DESACTIVADO" : "Teclado interno ACTIVADO", ToolTipIcon.Info);
+            _tray.ShowBalloonTip(1500, "KeyboardToggleWin",
+                block ? "Internal keyboard DISABLED" : "Internal keyboard ENABLED", ToolTipIcon.Info);
         }
         RefreshUi();
     }
@@ -98,10 +98,10 @@ public class TrayApp : ApplicationContext
         {
             var looksExternal = hwid.StartsWith(@"HID\VID_", StringComparison.OrdinalIgnoreCase) ||
                                 hwid.StartsWith(@"USB\", StringComparison.OrdinalIgnoreCase);
-            var msg = $"Teclado detectado:\n\n{hwid}\n\n" +
-                      (looksExternal ? "Ojo: parece un teclado USB/externo. " : "") +
-                      "¿Usar este como teclado interno?";
-            if (MessageBox.Show(msg, "TecladoToggle", MessageBoxButtons.YesNo,
+            var msg = $"Keyboard detected:\n\n{hwid}\n\n" +
+                      (looksExternal ? "Warning: this looks like a USB/external keyboard. " : "") +
+                      "Use it as the internal keyboard?";
+            if (MessageBox.Show(msg, "KeyboardToggleWin", MessageBoxButtons.YesNo,
                     looksExternal ? MessageBoxIcon.Warning : MessageBoxIcon.Question) == DialogResult.Yes)
             {
                 _settings.HardwareId = hwid;
@@ -119,8 +119,8 @@ public class TrayApp : ApplicationContext
     private void RefreshUi()
     {
         var blocked = _blocker.IsBlocked;
-        _toggleItem.Text = blocked ? "Activar teclado interno" : "Desactivar teclado interno";
-        _tray.Text = blocked ? "Teclado interno: DESACTIVADO (Ctrl+Alt+K)" : "Teclado interno: activo (Ctrl+Alt+K)";
+        _toggleItem.Text = blocked ? "Enable internal keyboard" : "Disable internal keyboard";
+        _tray.Text = blocked ? "Internal keyboard: DISABLED (Ctrl+Alt+K)" : "Internal keyboard: enabled (Ctrl+Alt+K)";
         var old = _tray.Icon;
         _tray.Icon = MakeIcon(blocked ? Color.IndianRed : Color.SeaGreen);
         old?.Dispose();
@@ -128,26 +128,26 @@ public class TrayApp : ApplicationContext
 
     private void UninstallDriver()
     {
-        if (MessageBox.Show("¿Desinstalar el driver Interception? La app se cerrará y se quitará el autoarranque.",
-                "TecladoToggle", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        if (MessageBox.Show("Uninstall the Interception driver? The app will close and start-with-Windows will be removed.",
+                "KeyboardToggleWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
         AutoStart.Disable();
         Exit();
         var (ok, output) = DriverInstaller.Run(install: false);
-        if (ok) DriverInstaller.AskReboot("Driver desinstalado.");
-        else MessageBox.Show($"No se pudo desinstalar el driver:\n\n{output}", "TecladoToggle",
+        if (ok) DriverInstaller.AskReboot("Driver uninstalled.");
+        else MessageBox.Show($"Could not uninstall the driver:\n\n{output}", "KeyboardToggleWin",
             MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     private void Exit()
     {
-        _blocker.Dispose(); // al cerrar el contexto, el driver deja de filtrar
+        _blocker.Dispose(); // closing the context makes the driver stop filtering
         _hotkey.Dispose();
         _tray.Visible = false;
         _tray.Dispose();
         ExitThread();
     }
 
-    /// <summary>Icono dibujado: tecla redondeada verde (activo) o roja (desactivado).</summary>
+    /// <summary>Drawn icon: rounded key, green (enabled) or red (disabled).</summary>
     private static Icon MakeIcon(Color color)
     {
         using var bmp = new Bitmap(32, 32);

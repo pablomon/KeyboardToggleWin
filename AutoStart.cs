@@ -3,16 +3,16 @@ using System.Security;
 using System.Security.Principal;
 using System.Text;
 
-namespace TecladoToggle;
+namespace KeyboardToggleWin;
 
 /// <summary>
-/// Autoarranque mediante el Programador de tareas. La clave Run del registro no sirve:
-/// Windows no lanza al iniciar sesión las apps que piden administrador. Una tarea con
-/// "privilegios más altos" sí arranca elevada y sin preguntar UAC.
+/// Start with Windows via Task Scheduler. The registry Run key doesn't work: Windows
+/// won't launch apps that require administrator at logon. A task with "highest
+/// privileges" does start elevated, without a UAC prompt.
 /// </summary>
 public static class AutoStart
 {
-    private const string TaskName = "TecladoToggle";
+    private const string TaskName = "KeyboardToggleWin";
 
     public static bool IsEnabled() => SchTasks($"/Query /TN \"{TaskName}\"").exitCode == 0;
 
@@ -23,7 +23,7 @@ public static class AutoStart
         var xml = $"""
             <?xml version="1.0" encoding="UTF-16"?>
             <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
-              <RegistrationInfo><Description>Inicia TecladoToggle al iniciar sesión</Description></RegistrationInfo>
+              <RegistrationInfo><Description>Starts KeyboardToggleWin at logon</Description></RegistrationInfo>
               <Triggers>
                 <LogonTrigger>
                   <Enabled>true</Enabled>
@@ -54,7 +54,7 @@ public static class AutoStart
               </Actions>
             </Task>
             """;
-        var tmp = Path.Combine(Path.GetTempPath(), "TecladoToggle_task.xml");
+        var tmp = Path.Combine(Path.GetTempPath(), "KeyboardToggleWin_task.xml");
         File.WriteAllText(tmp, xml, Encoding.Unicode);
         try
         {

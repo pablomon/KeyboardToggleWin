@@ -1,6 +1,6 @@
-namespace TecladoToggle;
+namespace KeyboardToggleWin;
 
-/// <summary>Ventana que espera a que el usuario pulse una tecla del teclado interno.</summary>
+/// <summary>Window that waits for the user to press a key on the internal keyboard.</summary>
 public class IdentifyForm : Form
 {
     private readonly KeyboardBlocker _blocker;
@@ -9,7 +9,7 @@ public class IdentifyForm : Form
     public IdentifyForm(KeyboardBlocker blocker)
     {
         _blocker = blocker;
-        Text = "Identificar teclado interno";
+        Text = "Identify internal keyboard";
         Width = 460; Height = 170;
         StartPosition = FormStartPosition.CenterScreen;
         FormBorderStyle = FormBorderStyle.FixedDialog;
@@ -21,9 +21,9 @@ public class IdentifyForm : Form
             Dock = DockStyle.Fill,
             TextAlign = ContentAlignment.MiddleCenter,
             Font = new Font(Font.FontFamily, 11),
-            Text = "Pulsa cualquier tecla del teclado\nINTEGRADO del portátil…",
+            Text = "Press any key on the laptop's\nBUILT-IN keyboard…",
         };
-        var cancel = new Button { Text = "Cancelar", DialogResult = DialogResult.Cancel, Dock = DockStyle.Bottom, Height = 32 };
+        var cancel = new Button { Text = "Cancel", DialogResult = DialogResult.Cancel, Dock = DockStyle.Bottom, Height = 32 };
         Controls.Add(label);
         Controls.Add(cancel);
         CancelButton = cancel;

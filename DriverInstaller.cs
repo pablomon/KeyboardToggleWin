@@ -1,8 +1,8 @@
 using System.Diagnostics;
 
-namespace TecladoToggle;
+namespace KeyboardToggleWin;
 
-/// <summary>Instala/desinstala el driver Interception con el instalador incluido junto al .exe.</summary>
+/// <summary>Installs/uninstalls the Interception driver using the installer shipped next to the .exe.</summary>
 public static class DriverInstaller
 {
     private static string InstallerPath => Path.Combine(AppContext.BaseDirectory, "install-interception.exe");
@@ -10,9 +10,9 @@ public static class DriverInstaller
     public static (bool ok, string output) Run(bool install)
     {
         if (!File.Exists(InstallerPath))
-            return (false, $"No se encuentra {InstallerPath}");
+            return (false, $"{InstallerPath} not found");
 
-        // La app ya se ejecuta como administrador, así que el instalador hereda los permisos.
+        // The app already runs as administrator, so the installer inherits elevation.
         var psi = new ProcessStartInfo(InstallerPath, install ? "/install" : "/uninstall")
         {
             UseShellExecute = false,
@@ -30,8 +30,8 @@ public static class DriverInstaller
 
     public static void AskReboot(string what)
     {
-        if (MessageBox.Show($"{what}\n\nHay que reiniciar Windows para que tenga efecto. ¿Reiniciar ahora?",
-                "TecladoToggle", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+        if (MessageBox.Show($"{what}\n\nWindows must be restarted for this to take effect. Restart now?",
+                "KeyboardToggleWin", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
         {
             Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 0") { CreateNoWindow = true, UseShellExecute = false });
         }

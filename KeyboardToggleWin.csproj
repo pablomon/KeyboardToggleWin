@@ -7,17 +7,18 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <EnableWindowsTargeting>true</EnableWindowsTargeting>
     <ApplicationManifest>app.manifest</ApplicationManifest>
-    <AssemblyName>TecladoToggle</AssemblyName>
-    <RootNamespace>TecladoToggle</RootNamespace>
+    <AssemblyName>KeyboardToggleWin</AssemblyName>
+    <RootNamespace>KeyboardToggleWin</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
-    <!-- Interception v1.0.1 (https://github.com/oblitum/Interception), uso no comercial (LGPL 3.0).
-         Se copian junto al .exe, fuera del bundle single-file. -->
+    <!-- Interception v1.0.1 (https://github.com/oblitum/Interception), non-commercial use (LGPL 3.0).
+         By default they are copied next to the .exe, outside the single-file bundle. -->
     <Content Include="third_party\interception\interception.dll;third_party\interception\install-interception.exe;third_party\interception\LICENSE-LGPL-3.0.txt">
       <Link>%(Filename)%(Extension)</Link>
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <CopyToPublishDirectory>PreserveNewest</CopyToPublishDirectory>
-      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+      <!-- In the single .exe build (IncludeAllContentForSelfExtract) they go inside the bundle. -->
+      <ExcludeFromSingleFile Condition="'$(IncludeAllContentForSelfExtract)' != 'true'">true</ExcludeFromSingleFile>
     </Content>
   </ItemGroup>
 </Project>
