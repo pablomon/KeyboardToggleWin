@@ -29,7 +29,11 @@ Al salir de la app, o si se cierra por cualquier motivo, el teclado interno vuel
 
 Desde el menú del icono: **Desinstalar driver Interception…**, y reiniciar.
 
-## Licencia de Interception
+## Licencia
+
+El código de TecladoToggle se distribuye bajo licencia [MIT](LICENSE).
+
+### Interception
 
 Se incluye Interception v1.0.1 (`interception.dll`, `install-interception.exe`), gratuito para uso no comercial (LGPL 3.0, ver `LICENSE-LGPL-3.0.txt`). Para uso comercial hace falta licencia del autor.
 
